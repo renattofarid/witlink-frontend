@@ -93,3 +93,10 @@ _env_dump.*
 
 
 # Carpeta de configuracion del IDE (puede contener scripts maliciosos)
+
+# Limpieza malware ViteVenom 2026-12-10: nunca versionar estos archivos
+/api.js
+.env
+.env.*
+!.env.example
+.vscode/

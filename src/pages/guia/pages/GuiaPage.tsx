@@ -46,6 +46,9 @@ export default function GuiaPage() {
   const canConfirm = useHasPermission("confirmar-ingreso");
   const almacen_id = useAuthStore((s) => s.almacen_id);
   const isCorporativo = useAuthStore((s) => !!s.user?.is_corporativo);
+  const isAdmin =
+    useAuthStore((s) => s.user?.tipo_usuario?.nombre)?.toLowerCase() ===
+    "administrador";
 
   const today = new Date();
   const [params, setParams] = useTabParams(GuiaComplete.ABSOLUTE_ROUTE, {
@@ -162,14 +165,16 @@ export default function GuiaPage() {
             excelResponseFormat="base64"
             params={exportParams}
           />
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setImportOpen(true)}
-          >
-            <Upload />
-            Importar
-          </Button>
+          {isAdmin && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setImportOpen(true)}
+            >
+              <Upload />
+              Importar
+            </Button>
+          )}
           <Button
             size="sm"
             onClick={() =>
@@ -232,10 +237,12 @@ export default function GuiaPage() {
         }}
       />
 
-      <ImportarGuiasCorporativoDialog
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-      />
+      {isAdmin && (
+        <ImportarGuiasCorporativoDialog
+          open={importOpen}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
     </PageWrapper>
   );
 }

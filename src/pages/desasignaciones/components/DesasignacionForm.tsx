@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Wrench, Package, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,7 @@ export default function DesasignacionForm({ onSuccess }: DesasignacionFormProps)
   const [observaciones, setObservaciones] = useState("");
   const [error, setError] = useState("");
   const [searchSerie, setSearchSerie] = useState("");
+  const serieInputRef = useRef<HTMLInputElement>(null);
 
   const { data: inventario, isLoading } = useQuery({
     queryKey: ["inventario-tecnico-raw", tecnicoId],
@@ -117,6 +118,43 @@ export default function DesasignacionForm({ onSuccess }: DesasignacionFormProps)
 
   const serieCount = selectedSerieIds.size;
   const materialCount = Object.keys(materialSelections).length;
+
+  const agregarSerieEscaneada = (codigo: string) => {
+    const q = codigo.trim().toUpperCase();
+    if (!q) return;
+
+    const coincidencias = series.filter((item) =>
+      item.serie?.serie?.toUpperCase().includes(q),
+    );
+    const exacta = coincidencias.find(
+      (item) => item.serie?.serie?.toUpperCase() === q,
+    );
+    const elegida = exacta ?? (coincidencias.length === 1 ? coincidencias[0] : null);
+
+    if (!elegida) {
+      setError(
+        coincidencias.length > 1
+          ? "Hay varias series con ese código. Elija una de la lista."
+          : `No se encontró la serie "${q}" en el técnico.`,
+      );
+      return;
+    }
+
+    setSelectedSerieIds((prev) => {
+      const next = new Set(prev);
+      next.add(elegida.serie.id);
+      return next;
+    });
+    setSearchSerie("");
+    setError("");
+    serieInputRef.current?.focus();
+  };
+
+  const handleSerieKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    agregarSerieEscaneada(e.currentTarget.value);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,9 +243,12 @@ export default function DesasignacionForm({ onSuccess }: DesasignacionFormProps)
           <>
           <div>
             <h3>Buscar serie: </h3>
-            <Input placeholder="Ingrese el código de la serie..." 
+            <Input
+              ref={serieInputRef}
+              placeholder="Código de serie → Enter para agregar"
               value={searchSerie}
               onChange={(e) => setSearchSerie(e.target.value.toUpperCase())}
+              onKeyDown={handleSerieKeyDown}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">

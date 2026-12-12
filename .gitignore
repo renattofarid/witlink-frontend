@@ -96,7 +96,4 @@ _env_dump.*
 
 # Limpieza malware ViteVenom 2026-12-10: nunca versionar estos archivos
 /api.js
-.env
-.env.*
 !.env.example
-.vscode/

@@ -10,6 +10,7 @@ interface ColumnActions {
   onAnular: (item: TrasladoListItem) => void;
   /** Almacén sobre el que el usuario puede operar: el almacén activo de su sesión. */
   operativosIds: number[];
+  isAdmin: boolean;
 }
 
 function formatISODate(iso: string | null | undefined): string {
@@ -173,12 +174,14 @@ export const getTrasladoListColumns = (
     size: 140,
     cell: ({ row }) => {
       const item = row.original;
-      const isDestino = !!actions?.operativosIds?.includes(
-        item.almacen_destino_id,
-      );
+      const esElAlmacen = (id: number) =>
+        !!actions?.operativosIds?.some((almacenId) => Number(almacenId) === Number(id));
+      const isDestino = esElAlmacen(item.almacen_destino_id);
+      const isOrigen = esElAlmacen(item.almacen_origen_id);
       const isPendiente = !item.confirmado && !item.anulado;
       const canConfirm = isPendiente && isDestino;
-      const canAnular = isPendiente && isDestino;
+      const canAnular =
+        isPendiente && (!!actions?.isAdmin || isOrigen || isDestino);
 
       return (
         <div className="flex items-center gap-1">
@@ -187,17 +190,6 @@ export const getTrasladoListColumns = (
             pdfFileName={`traslado-${item.numero ?? item.id}.pdf`}
             variant="separate"
           />
-          {canConfirm && (
-            <Button
-              size="sm"
-              variant="secondary"
-              color="green"
-              tooltip="Confirmar traslado"
-              onClick={() => actions!.onConfirmar(item)}
-            >
-              <CheckCircle2 className="size-3.5" />
-            </Button>
-          )}
           {canAnular && (
             <Button
               size="sm"
@@ -207,6 +199,17 @@ export const getTrasladoListColumns = (
               onClick={() => actions!.onAnular(item)}
             >
               <XCircle className="size-3.5" />
+            </Button>
+          )}
+          {canConfirm && (
+            <Button
+              size="sm"
+              variant="secondary"
+              color="green"
+              tooltip="Confirmar traslado"
+              onClick={() => actions!.onConfirmar(item)}
+            >
+              <CheckCircle2 className="size-3.5" />
             </Button>
           )}
         </div>

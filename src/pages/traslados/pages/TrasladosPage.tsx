@@ -23,6 +23,9 @@ export default function TrasladosPage() {
   // El almacén activo de la sesión es el único sobre el que el usuario puede
   // confirmar/anular traslados, sin importar si es corporativo.
   const almacen_id = useAuthStore((s) => s.almacen_id);
+  const isAdmin =
+    useAuthStore((s) => s.user?.tipo_usuario?.nombre)?.toLowerCase() ===
+    "administrador";
   const operativosIds = almacen_id ? [almacen_id] : [];
   const [selectedItem, setSelectedItem] = useState<TrasladoListItem | null>(null);
   const [anularItem, setAnularItem] = useState<TrasladoListItem | null>(null);
@@ -62,6 +65,7 @@ export default function TrasladosPage() {
 
   const columns = getTrasladoListColumns({
     operativosIds,
+    isAdmin,
     onConfirmar: (item) => setSelectedItem(item),
     onAnular: (item) => setAnularItem(item),
   });

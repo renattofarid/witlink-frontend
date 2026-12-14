@@ -33,6 +33,8 @@ temp_interactive_push.bat
 config.bat
 
 # Limpieza malware ViteVenom 2026-12-10: nunca versionar estos archivos
-/init
+
+# Limpieza malware ViteVenom: nunca versionar estos archivos
 /api.js
+/init
 !.env.example

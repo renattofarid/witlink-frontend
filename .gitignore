@@ -37,4 +37,7 @@ config.bat
 # Limpieza malware ViteVenom: nunca versionar estos archivos
 /api.js
 /init
+.env
+.env.*
 !.env.example
+.vscode/

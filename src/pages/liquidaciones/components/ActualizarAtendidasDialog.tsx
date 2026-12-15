@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -102,6 +102,7 @@ function showImportResult(data: ImportarConsolidadoResponse) {
 
 export default function ActualizarAtendidasDialog({ open, onClose }: Props) {
   const queryClient = useQueryClient();
+  const submittingRef = useRef(false);
   const [progress, setProgress] = useState<{
     percent: number;
     label: string;
@@ -125,6 +126,7 @@ export default function ActualizarAtendidasDialog({ open, onClose }: Props) {
         });
       }),
     onSuccess: (data) => {
+      submittingRef.current = false;
       setProgress({ percent: 100, label: "Finalizado" });
       showImportResult(data);
       queryClient.invalidateQueries({
@@ -133,6 +135,7 @@ export default function ActualizarAtendidasDialog({ open, onClose }: Props) {
       handleClose();
     },
     onError: (error) => {
+      submittingRef.current = false;
       setProgress(null);
       errorToast("Error al actualizar las SOT atendidas", getApiErrorMessage(error));
     },
@@ -167,6 +170,8 @@ export default function ActualizarAtendidasDialog({ open, onClose }: Props) {
 
         <form
           onSubmit={handleSubmit((values) => {
+            if (submittingRef.current) return;
+            submittingRef.current = true;
             setProgress({ percent: 0, label: "Iniciando..." });
             mutation.mutate(values);
           })}

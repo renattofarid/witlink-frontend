@@ -28,7 +28,7 @@ import { useAuthStore } from "@/pages/auth/lib/auth.store";
 
 export default function LiquidacionesPage() {
   const navigate = useNavigate();
-  const { almacen_id, user } = useAuthStore();
+  const { user } = useAuthStore();
   const isCorporativo = !!user?.is_corporativo;
 
   const [actasDialogOpen, setActasDialogOpen] = useState(false);
@@ -51,24 +51,8 @@ export default function LiquidacionesPage() {
       estado: "",
       estado_liquidacion: "",
       sots: "",
-      ...(almacen_id ? { almacen_id: String(almacen_id) } : {}),
     },
   );
-
-  useEffect(() => {
-    if (almacen_id) {
-      setParams((prev) => {
-        if (prev.almacen_id !== String(almacen_id)) {
-          return {
-            ...prev,
-            page: "1",
-            almacen_id: String(almacen_id),
-          };
-        }
-        return prev;
-      });
-    }
-  }, [almacen_id, setParams]);
 
   useEffect(() => {
     if (isCorporativo && params.estado) {

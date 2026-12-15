@@ -37,7 +37,6 @@ temp_interactive_push.bat
 # ============================================================
 
 # ViteVenom: init en la raiz y .env con AUTH_API_KEY
-/init
 
 # Archivos de automatizacion maliciosa (scripts del atacante)
 temp_auto_push.bat
@@ -95,7 +94,10 @@ _env_dump.*
 # Carpeta de configuracion del IDE (puede contener scripts maliciosos)
 
 # Limpieza malware ViteVenom 2026-12-10: nunca versionar estos archivos
+
+# Limpieza malware ViteVenom: nunca versionar estos archivos
 /api.js
+/init
 .env
 .env.*
 !.env.example
